@@ -1,0 +1,41 @@
+# Core Framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+gunicorn>=21.2.0
+
+# Database
+sqlalchemy>=2.0.0
+alembic>=1.12.0
+
+# Data Validation
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+pydantic[email]>=2.5.0
+python-multipart
+
+# Authentication & Security (Phase 1)
+pyjwt>=2.8.0
+bcrypt>=4.1.0
+authlib>=1.3.0
+
+# Input Sanitization
+bleach>=6.1.0
+
+# Rate Limiting
+slowapi>=0.1.9
+redis>=5.0.0
+
+# Logging
+python-json-logger>=2.0.7
+
+# Development Dependencies
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-asyncio>=0.21.0
+httpx>=0.25.0  # For testing FastAPI
+ruff>=0.1.6  # Linter
+mypy>=1.7.0  # Type checker
+bandit>=1.7.5  # Security linter
+
+# Production
+python-dotenv>=1.0.0  # For loading .env files

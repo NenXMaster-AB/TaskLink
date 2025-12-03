@@ -1,0 +1,9 @@
+# URL of your backend
+backend_url = "http://127.0.0.1:8080"
+
+# Will be filled after pairing
+device_id = 0
+device_token = ""
+
+# Polling interval in seconds
+poll_interval = 10

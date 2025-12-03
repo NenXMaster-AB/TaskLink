@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TaskLink Mobile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: sans-serif; padding: 1rem; max-width: 600px; margin: 0 auto; }
+    input, textarea, button, select { width: 100%; margin-top: 0.5rem; padding: 0.5rem; }
+    .section { margin-bottom: 2rem; border-bottom: 1px solid #ccc; padding-bottom: 1rem; }
+    .task { border: 1px solid #ccc; padding: 0.5rem; margin-top: 0.5rem; border-radius: 4px; }
+    .status { font-size: 0.9rem; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>TaskLink</h1>
+
+  <div class="section">
+    <h2>1. Pair Device</h2>
+    <p>Enter pairing code displayed on your desktop agent.</p>
+    <input id="pairingCode" placeholder="Pairing code" />
+    <button onclick="pairDevice()">Pair</button>
+    <p id="pairStatus"></p>
+  </div>
+
+  <div class="section">
+    <h2>2. Create Task</h2>
+    <p>Device ID: <span id="deviceIdLabel">Not paired</span></p>
+    <textarea id="taskDescription" rows="4" placeholder="Describe what you want the desktop to do..."></textarea>
+    <button onclick="createTask()">Create Task</button>
+    <p id="taskCreateStatus"></p>
+  </div>
+
+  <div class="section">
+    <h2>3. Tasks for this Device</h2>
+    <button onclick="refreshTasks()">Refresh</button>
+    <div id="tasksContainer"></div>
+  </div>
+
+  <script>
+    const backendUrl = "http://127.0.0.1:8000"; // adjust if needed
+
+    let deviceId = null;
+    let deviceToken = null;
+
+    function setDeviceInfo(id, token) {
+      deviceId = id;
+      deviceToken = token;
+      document.getElementById("deviceIdLabel").textContent = id ? id : "Not paired";
+      localStorage.setItem("tasklink_device_id", id || "");
+      localStorage.setItem("tasklink_device_token", token || "");
+    }
+
+    // Load saved device info
+    (function init() {
+      const savedId = localStorage.getItem("tasklink_device_id");
+      const savedToken = localStorage.getItem("tasklink_device_token");
+      if (savedId && savedToken) {
+        setDeviceInfo(parseInt(savedId), savedToken);
+      }
+    })();
+
+    async function pairDevice() {
+      const pairingCode = document.getElementById("pairingCode").value.trim();
+      const statusEl = document.getElementById("pairStatus");
+      statusEl.textContent = "Pairing...";
+      try {
+        const resp = await fetch(`${backendUrl}/api/mobile/pair`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pairing_code: pairingCode })
+        });
+        if (!resp.ok) {
+          const data = await resp.json();
+          throw new Error(data.detail || "Error pairing");
+        }
+        const data = await resp.json();
+        setDeviceInfo(data.device_id, data.device_token);
+        statusEl.textContent = "Paired successfully!";
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function createTask() {
+      const desc = document.getElementById("taskDescription").value.trim();
+      const statusEl = document.getElementById("taskCreateStatus");
+      if (!deviceId) {
+        statusEl.textContent = "No paired device.";
+        return;
+      }
+      if (!desc) {
+        statusEl.textContent = "Please enter a task description.";
+        return;
+      }
+      statusEl.textContent = "Creating task...";
+      try {
+        const resp = await fetch(`${backendUrl}/api/tasks`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_id: deviceId, description: desc })
+        });
+        if (!resp.ok) {
+          const data = await resp.json();
+          throw new Error(data.detail || "Error creating task");
+        }
+        const data = await resp.json();
+        statusEl.textContent = `Task ${data.id} created.`;
+        document.getElementById("taskDescription").value = "";
+        refreshTasks();
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function refreshTasks() {
+      if (!deviceId) {
+        document.getElementById("tasksContainer").textContent = "No paired device.";
+        return;
+      }
+      try {
+        const resp = await fetch(`${backendUrl}/api/tasks?device_id=${deviceId}`);
+        const data = await resp.json();
+        const tasksContainer = document.getElementById("tasksContainer");
+        tasksContainer.innerHTML = "";
+        data.tasks.forEach(t => {
+          const div = document.createElement("div");
+          div.className = "task";
+          div.innerHTML = `
+            <div><strong>#${t.id}</strong></div>
+            <div>${t.description}</div>
+            <div class="status">Status: ${t.status}</div>
+            <div class="status">${t.result ? ("Result: " + t.result) : ""}</div>
+          `;
+          tasksContainer.appendChild(div);
+        });
+      } catch (err) {
+        document.getElementById("tasksContainer").textContent = "Error fetching tasks: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
