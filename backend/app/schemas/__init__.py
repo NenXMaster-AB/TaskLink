@@ -11,6 +11,16 @@ from .task import (
     TaskUpdateStatus,
     TasksListResponse,
 )
+from .auth import (
+    LoginURLResponse,
+    TokenResponse,
+    LogoutURLResponse,
+    CallbackRequest,
+)
+from .user import (
+    UserResponse,
+    UserUpdateRequest,
+)
 
 __all__ = [
     "DeviceCreate",
@@ -21,4 +31,10 @@ __all__ = [
     "TaskResponse",
     "TaskUpdateStatus",
     "TasksListResponse",
+    "LoginURLResponse",
+    "TokenResponse",
+    "LogoutURLResponse",
+    "CallbackRequest",
+    "UserResponse",
+    "UserUpdateRequest",
 ]

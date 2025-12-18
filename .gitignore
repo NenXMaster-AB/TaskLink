@@ -128,8 +128,6 @@ ipython_config.py
 # .claude/plans/
 
 # Documentation files (except README)
-PHASE_0_COMPLETE.md
-CODE_REVIEW.md
-TESTING_GUIDE.md
-PHASE_0_TEST_RESULTS.md
+*.md
+!README.md
 test_phase0.py

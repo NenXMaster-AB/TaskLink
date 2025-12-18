@@ -13,10 +13,10 @@ pydantic-settings>=2.1.0
 pydantic[email]>=2.5.0
 python-multipart
 
-# Authentication & Security (Phase 1)
-pyjwt>=2.8.0
-bcrypt>=4.1.0
-authlib>=1.3.0
+# Authentication & Security (Phase 1 - Auth0)
+python-jose[cryptography]>=3.3.0  # JWT validation (RS256)
+authlib>=1.3.0  # OAuth and Auth0 integration
+requests>=2.31.0  # Auth0 API calls
 
 # Input Sanitization
 bleach>=6.1.0

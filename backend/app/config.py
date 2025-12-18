@@ -22,7 +22,11 @@ class Settings(BaseSettings):
 
     # CORS
     CORS_ORIGINS: List[str] = Field(
-        default_factory=lambda: ["http://localhost:3000", "http://localhost:8080"],
+        default_factory=lambda: [
+            "http://localhost:3000",
+            "http://localhost:5173",  # Vite dev server
+            "http://localhost:8080"
+        ],
         description="Allowed CORS origins"
     )
 
@@ -31,9 +35,28 @@ class Settings(BaseSettings):
         default="CHANGE-ME-IN-PRODUCTION-USE-RANDOM-SECRET",
         description="Secret key for JWT signing"
     )
-    ALGORITHM: str = Field(default="HS256", description="JWT algorithm")
+    ALGORITHM: str = Field(default="HS256", description="JWT algorithm (deprecated - Auth0 uses RS256)")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15, description="Access token expiration")
     REFRESH_TOKEN_EXPIRE_DAYS: int = Field(default=7, description="Refresh token expiration")
+
+    # Auth0 Configuration
+    AUTH0_DOMAIN: str = Field(default="", description="Auth0 domain (e.g., tasklink.us.auth0.com)")
+    AUTH0_CLIENT_ID: str = Field(default="", description="Auth0 application client ID")
+    AUTH0_CLIENT_SECRET: str = Field(default="", description="Auth0 application client secret")
+    AUTH0_API_IDENTIFIER: str = Field(
+        default="https://api.tasklink.local",
+        description="Auth0 API identifier/audience"
+    )
+    AUTH0_ALGORITHMS: List[str] = Field(
+        default_factory=lambda: ["RS256"],
+        description="JWT algorithms for Auth0 token validation"
+    )
+
+    # Frontend
+    FRONTEND_URL: str = Field(
+        default="http://localhost:3000",
+        description="Frontend URL for Auth0 redirects"
+    )
 
     # Rate Limiting
     RATE_LIMIT_ENABLED: bool = Field(default=True, description="Enable rate limiting")

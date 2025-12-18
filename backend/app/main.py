@@ -11,6 +11,7 @@ from .models import User, Device, Task
 from . import schemas
 from .middleware import add_security_headers, limiter, rate_limit_exceeded_handler
 from .utils import setup_logging, get_logger, log_security_event
+from .routers import auth, users
 
 # Set up logging
 setup_logging()
@@ -42,6 +43,10 @@ if settings.ENABLE_SECURITY_HEADERS:
 # Add rate limiting (SECURITY FIX #2)
 app.state.limiter = limiter
 app.add_exception_handler(Exception, rate_limit_exceeded_handler)
+
+# Register routers (Phase 1: Authentication)
+app.include_router(auth.router, prefix="/api/auth", tags=["authentication"])
+app.include_router(users.router, prefix="/api/users", tags=["users"])
 
 logger.info(f"TaskLink Backend starting in {settings.ENVIRONMENT} mode")
 
